@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario de clases · Matías</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7280;--bd:#e3e6eb;--empty:#f1f3f6;
+--g:#2e9e5b;--ge:#8fd6ab;--r:#d64545;--o:#e8892b;--b:#3b82f6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--tx:#eceff4;--mut:#9aa3b2;--bd:#2c323c;--empty:#232831}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--tx:#eceff4;--mut:#9aa3b2;--bd:#2c323c;--empty:#232831}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:1100px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:18px;font-size:.85rem}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:14px;height:14px;border-radius:4px;display:inline-block}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:22px}
+.tot div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.tot b{display:block;font-size:1.4rem}
+.tot small{color:var(--mut)}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.card h2{margin:0 0 10px;font-size:1.2rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.pill{font-size:.78rem;padding:3px 9px;border-radius:99px;border:1px solid var(--bd);color:var(--mut)}
+.pill b{color:var(--tx)}
+.pill.main{background:var(--g);border-color:var(--g);color:#fff}
+.pill.main b,.pill.prog b{color:#fff}.pill.em{background:var(--ge);border-color:var(--ge);color:#10331f}.pill.em b{color:#10331f}.pill.prog{background:var(--b);border-color:var(--b);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dh{font-size:.72rem;color:var(--mut);text-align:center;padding-bottom:2px}
+.c{min-height:76px;border-radius:8px;background:var(--empty);padding:4px 5px;font-size:.7rem;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.c.blank{background:transparent}
+.n{font-weight:700;font-size:.8rem}
+.c.s{color:#fff}
+.c.r{background:var(--g)}.c.cm,.c.cj{background:var(--r)}.c.f{background:var(--o)}.c.p{background:var(--b)}
+.c.e{background:var(--ge)}.c.s.e{color:#10331f}
+.c.today{outline:3px solid var(--tx);outline-offset:-1px}
+.t{font-weight:600}.m{opacity:.9}.l{opacity:.95}
+@media (max-width:520px){.c{min-height:64px;padding:3px}.m{display:none}.c{font-size:.62rem}}
+.note{color:var(--mut);font-size:.8rem;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Calendario de clases · Matías</h1>
+<p class="sub">Septiembre a diciembre de 2026 · Horarios en hora de Colombia (y México)</p>
+<div class="legend">
+<span><i class="dot" style="background:var(--g)"></i>Programada realizada</span>
+<span><i class="dot" style="background:var(--ge)"></i>Emergente realizada</span>
+<span><i class="dot" style="background:var(--r)"></i>Cancelada</span>
+<span><i class="dot" style="background:var(--o)"></i>Festivo</span>
+<span><i class="dot" style="background:var(--b)"></i>Pendiente</span>
+</div>
+<div class="tot" id="tot"></div>
+<div class="months" id="months"></div>
+
+</main>
+<script>
+const D=["2026-09-23 r 1","2026-09-24 r 1","2026-09-28 r 1","2026-09-30 cm","2026-10-01 r 1","2026-10-05 r 1","2026-10-07 r 1","2026-10-08 r 1","2026-10-12 f","2026-10-14 r 1","2026-10-15 r 1","2026-10-19 r 1","2026-10-21 r 1","2026-10-22 cm","2026-10-26 cj","2026-10-28 r 2","2026-10-29 cm","2026-11-02 f","2026-11-04 r 2","2026-11-05 cm","2026-11-09 r 1","2026-11-11 cm","2026-11-12 r 1","2026-11-16 f","2026-11-18 r 1.5","2026-11-19 cm","2026-11-21 r 1","2026-11-23 r 1","2026-11-25 r 1","2026-11-26 cm","2026-11-27 r 1","2026-11-30 r 1","2026-12-02 cm","2026-12-03 cm","2026-12-07 f","2026-12-09 r 1"].map(s=>{const [d,st,h]=s.split(" ");return{d,st,h:+h||0}});
+const MES=["","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DIAS=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+const LAB={r:"Programada realizada",e:"Emergente realizada",cm:"Cancelada por Matías",cj:"Cancelada por Jesús",f:"Festivo",p:"Pendiente"};
+const HORA={"2026-11-21":["9:00 a. m.","8:00 a. m."],"2026-11-27":["9:00 a. m.","8:00 a. m."]};
+const PROG={9:4,10:12,11:11,12:3};
+const isProg=k=>{const w=new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)).getDay();return w===1||w===3||w===4};
+D.forEach(x=>{if(x.st==="r"&&!isProg(x.d))x.st="e"});
+const map=Object.fromEntries(D.map(x=>[x.d,x]));
+const now=new Date(),todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+const pad=n=>String(n).padStart(2,"0"),fh=n=>String(n).replace(".",",");
+let T={prog:0,pr:0,em:0,real:0},html="";
+for(const mo of [9,10,11,12]){
+ const items=D.filter(x=>+x.d.slice(5,7)===mo);
+ const prog=PROG[mo],sum=st=>items.filter(x=>x.st===st).reduce((a,x)=>a+x.h,0),
+ pr=sum("r"),em=sum("e"),real=pr+em;
+ T.prog+=prog;T.pr+=pr;T.em+=em;T.real+=real;
+ const first=(new Date(2026,mo-1,1).getDay()+6)%7,len=new Date(2026,mo,0).getDate();
+ let g=DIAS.map(d=>`<div class="dh">${d}</div>`).join("");
+ for(let i=0;i<first;i++)g+='<div class="c blank"></div>';
+ for(let d=1;d<=len;d++){
+  const k=`2026-${pad(mo)}-${pad(d)}`,x=map[k],today=k===todayKey?" today":"";
+  if(!x){g+=`<div class="c${today}"><span class="n">${d}</span></div>`;continue;}
+  const wed=new Date(2026,mo-1,d).getDay()===3,[col,mx]=HORA[k]||(wed?["6:00 p. m.","5:00 p. m."]:["7:00 p. m.","6:00 p. m."]);
+  let lab=LAB[x.st];if(x.st==="r"||x.st==="e")lab+=` · ${fh(x.h)} h`;
+  g+=`<div class="c s ${x.st}${today}" title="${lab}"><span class="n">${d}</span><span class="t">${col}</span><span class="m">MX ${mx}</span><span class="l">${lab}</span></div>`;
+ }
+ html+=`<section class="card"><h2>${MES[mo]} 2026</h2><div class="stats">
+ <span class="pill prog">Programadas: <b>${prog}</b> h</span>
+ <span class="pill main">Programadas realizadas: <b>${fh(pr)}</b> h</span>
+ <span class="pill em">Emergentes realizadas: <b>${fh(em)}</b> h</span>
+ <span class="pill"><b>Realizadas (total): ${fh(real)} h</b></span></div>
+ <div class="grid">${g}</div></section>`;
+}
+document.getElementById("months").innerHTML=html;
+document.getElementById("tot").innerHTML=
+ `<div><b>${T.prog} h</b><small>Programadas (total)</small></div><div><b>${fh(T.pr)} h</b><small>Programadas realizadas</small></div><div><b>${fh(T.em)} h</b><small>Emergentes realizadas</small></div><div><b>${fh(T.real)} h</b><small>Realizadas (total)</small></div><div><b>${(T.real/T.prog*100).toFixed(1).replace(".",",")}%</b><small>Porcentaje de ejecución</small></div>`;
+</script>
+</body>
+</html>
